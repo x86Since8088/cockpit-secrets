@@ -1,3 +1,22 @@
+## 0.5.6 - 2026-12-04
+
+Install documentation and fresh-host fixes (0.5.3 - 0.5.5 shipped without
+changelog entries; VERSION was ahead of this file and of the README).
+
+- `deploy.sh` now works on a fresh host: it creates the cache directory the gates
+  need, warns when `gjs` is missing, and prints the failing gate's last lines
+  instead of swallowing them.
+- `validate.sh` skips the JavaScript syntax check with a warning when `gjs` is
+  not installed (as `check.sh` already did), and creates `~/.cache` for the unit
+  tests; `run_tests.sh` does the same.
+- README: the Install section is now the `deploy.sh` flow with the real
+  prerequisites (`gjs`, the `python3-*` packages); the symlink `install.sh` is a
+  separate "Development install" note. The stale "Version 0.4.0" line now points
+  at `VERSION`.
+- Generic examples: form placeholders `dc1` / `EXAMPLE\\Administrator` instead of
+  host and domain names from the original development host; schema `$id` uses
+  `example.invalid`.
+
 ## 0.5.2 - 2026-09-07
 
 Install classification is now decided by LAYOUT, not by a development-root path

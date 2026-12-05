@@ -27,6 +27,7 @@
 #
 set -u
 cd "$(dirname "$0")" || exit 1
+mkdir -p -- "${XDG_CACHE_HOME:-$HOME/.cache}" 2>/dev/null || true   # the tests write scratch safes here
 
 QUICK=0
 for arg in "$@"; do

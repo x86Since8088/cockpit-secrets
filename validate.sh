@@ -15,6 +15,10 @@
 set -u
 cd "$(dirname "$0")" || exit 1
 
+# The unit tests make scratch safes under ~/.cache (or $XDG_RUNTIME_DIR); a
+# fresh host (and root's home in particular) may not have it yet.
+mkdir -p -- "${XDG_CACHE_HOME:-$HOME/.cache}" 2>/dev/null || true
+
 rc=0
 pass() { printf '  \033[32mPASS\033[0m  %s\n' "$*"; }
 fail() { printf '  \033[31mFAIL\033[0m  %s\n' "$*"; rc=1; }
@@ -26,7 +30,10 @@ head_ "Syntax"
 
 shopt -s nullglob
 js=(*.js)
-if ((${#js[@]})); then
+if ((${#js[@]})) && ! command -v gjs >/dev/null 2>&1; then
+    # Same policy as check.sh: a missing tool is reported, not a failure.
+    skip "js syntax: gjs is not installed (apt-get install gjs) - ${#js[@]} file(s) UNVERIFIED"
+elif ((${#js[@]})); then
     for f in "${js[@]}"; do
         # gjs parses the file inside a never-called wrapper: parse errors
         # surface, missing browser globals do not.
