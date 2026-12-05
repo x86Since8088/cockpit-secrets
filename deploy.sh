@@ -236,10 +236,16 @@ note "$ROOT is on an exec filesystem"
 # gate - so running them HERE, before the copy, is the only place they can
 # guard a deploy. run_tests.sh is not run: it takes minutes and belongs to the
 # developer's loop, not to a deployment.
+# The gates' unit tests write scratch files under ~/.cache; root on a fresh host
+# may not have one yet.
+mkdir -p -- "${XDG_CACHE_HOME:-${HOME:-/root}/.cache}"
+command -v gjs >/dev/null 2>&1 \
+    || warn "gjs is not installed - the JavaScript syntax gate will be SKIPPED (apt-get install gjs)"
 for gate in check.sh validate.sh; do
     [[ -x "$SRC/$gate" ]] || { warn "$gate is missing or not executable - NOT RUN"; continue; }
-    "$SRC/$gate" >/dev/null 2>&1 \
-        || die "$gate FAILED. Run ./$gate and read it. Nothing was copied."
+    gate_out=$("$SRC/$gate" 2>&1) \
+        || { printf '%s\n' "$gate_out" | tail -n 25 >&2
+             die "$gate FAILED (last lines above). Run ./$gate and read it. Nothing was copied."; }
     note "$gate passed"
 done
 

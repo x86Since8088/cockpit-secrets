@@ -15,7 +15,7 @@ only script the page loads besides its own is Cockpit's `../base1/cockpit.js`.
 
 ### Where this actually stands — read this before you trust it
 
-**Version 0.4.0.** It runs, it is installed on one host, and it has been
+**Current release: see `VERSION`** (the 0.4.0 notes below describe the release that first wrote to the registry; they still apply). It runs, it is installed on one host, and it has been
 attacked. What that means, precisely:
 
 - **0.4.0 is the release in which a browser request first writes into the
@@ -145,24 +145,57 @@ rather than papered over.
 
 ## Install
 
-`install.sh` must run as root, and refuses rather than half-installing.
+On a fresh Ubuntu 26.04 host with Cockpit already installed, this is the whole
+install (it runs `deploy.sh`, which copies a self-sustaining install to
+`/opt/cockpit-secrets`):
 
-**On this host there is no interactive `sudo`** — root work goes through the
-`/srv/jobs` job runner, and `tests/root/submit.sh` is what this project uses:
-`./tests/root/submit.sh 10-install.sh` installs, `20-verify-install.sh` then
-audits the result from a *separate* root job, because an installer that checked
-its own work would report the mode it intended in both places. The `sudo` forms
-below are the portable spelling for a host that has it.
+```bash
+sudo apt-get update
+sudo apt-get install -y git gjs python3-pykeepass python3-argon2 python3-lxml \
+    python3-construct python3-botan python3-cryptography python3-pyotp python3-jsonschema
+sudo mkdir -p /root/.cache
+git clone https://github.com/x86Since8088/cockpit-secrets
+cd cockpit-secrets
+sudo ./deploy.sh
+```
+
+Prerequisites, plainly: the `python3-*` packages are the helper's runtime
+(`requires.txt` lists every package with a reason). `gjs` is used by `check.sh`
+and `validate.sh`, the gates `deploy.sh` runs before it copies anything; if it
+is absent the JavaScript syntax check is skipped with a warning rather than
+failing the deploy. `deploy.sh` creates the root cache directory itself, so the
+`mkdir` above is only a belt-and-braces step. Then reload Cockpit; a
+logout/login picks up the menu entry.
+
+Other `deploy.sh` forms:
+
+```bash
+sudo ./deploy.sh --with-agent     # ... and the opt-in unlock agent (you probably do not want this)
+sudo ./deploy.sh --verify         # the standing checks, then stop
+sudo ./deploy.sh --uninstall      # drop the links; keep registry, safes, audit log
+sudo ./deploy.sh --remove         # ... and delete the deployed tree too
+```
+
+### Development install (symlinks into a checkout)
+
+`install.sh` is the in-place **symlink** install used for development: the page,
+the helper and `backends/` become symlinks into the checkout, so edits take
+effect immediately. In that mode the root-run helper imports its code from the
+checkout, so do not use it on a shared or production host. It must run as root
+and refuses rather than half-installing.
 
 ```bash
 ./check.sh                    # JavaScript syntax gate (no build step exists)
 ./validate.sh                 # standing invariants: syntax, JSON, the I9-I15 bans, unit tests
-sudo ./install.sh             # install
+sudo ./install.sh             # dev install
 sudo ./install.sh --with-agent    # ... and the opt-in unlock agent (you probably do not want this)
 sudo ./install.sh --uninstall     # remove the software; keep registry, safes, audit log
 sudo DESTDIR=/tmp/stage ./install.sh   # stage into a package build root
 ./install.sh --help
 ```
+
+The unit tests write scratch safes under `~/.cache` (or `$XDG_RUNTIME_DIR`);
+`validate.sh` creates that directory if it is missing.
 
 The installer validates `manifest.json` before copying anything — an invalid
 manifest makes Cockpit drop the package *silently*, with no page, no menu entry
@@ -434,7 +467,7 @@ ones that found nothing),
 
 **Read before operating it:**
 [`docs/OPERATIONS.md`](docs/OPERATIONS.md),
-[`docs/HOST-FACTS.md`](docs/HOST-FACTS.md) (what is true of edt1 specifically)
+[`docs/HOST-FACTS.md`](docs/HOST-FACTS.md) (host facts as measured on the original development host)
 and [`docs/ROOT-VERIFICATION.md`](docs/ROOT-VERIFICATION.md).
 
 ---

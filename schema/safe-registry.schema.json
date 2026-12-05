@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://edt1/cockpit-secrets/schema/safe-registry.schema.json",
+  "$id": "https://example.invalid/cockpit-secrets/schema/safe-registry.schema.json",
   "title": "cockpit-secrets safe registry entry",
   "description": "One JSON object per file in the SYSTEM registry /etc/cockpit-secrets/safes.d/*.json (directory 0755 root:root, files 0644 root:root) or in a PER-USER registry ~/.config/cockpit-secrets/safes.d/*.json (directory 0700, files 0600, owned by that user). The registry is the ONLY source of safes: verbs take the 'id' from here and never a path from the caller (I4). An entry that fails this schema is DROPPED and logged by secrets-admin -- never partially applied, and never defaulted to the permissive access class (I1). The same schema validates both registries, but the per-user one is read ONLY by a helper running unescalated as that user, every entry loaded from it is FORCED to access:'user' whatever the file says, and a system entry with the same id always wins -- see docs/CONTRACT.md, 'The per-user registry'. This file is written by hand, and (since 0.4.0) by the safe-create and safe-import verbs; the three provenance keys at the bottom are the only ones those verbs add.",
   "type": "object",
